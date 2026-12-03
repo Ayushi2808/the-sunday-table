@@ -122,10 +122,62 @@ const deleteRecipe = async (req, res) => {
   }
 };
 
+// Like a recipe
+
+// Like or unlike a recipe
+const likeRecipe = async (req, res) => {
+  try {
+    const { visitorId } = req.body;
+
+    if (!visitorId) {
+      return res.status(400).json({
+        success: false,
+        message: "Visitor ID is required",
+      });
+    }
+
+    const recipe = await Recipe.findById(req.params.id);
+
+    if (!recipe) {
+      return res.status(404).json({
+        success: false,
+        message: "Recipe not found",
+      });
+    }
+
+    const alreadyLiked = recipe.likedBy.includes(visitorId);
+
+    if (alreadyLiked) {
+      recipe.likedBy = recipe.likedBy.filter(
+        (id) => id !== visitorId
+      );
+      recipe.likes = Math.max(0, recipe.likes - 1);
+    } else {
+      recipe.likedBy.push(visitorId);
+      recipe.likes += 1;
+    }
+
+    await recipe.save();
+
+    res.status(200).json({
+      success: true,
+      liked: !alreadyLiked,
+      data: recipe,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
 module.exports = {
   getRecipes,
   getRecipeById,
   createRecipe,
   updateRecipe,
   deleteRecipe,
+  likeRecipe,
 };
+

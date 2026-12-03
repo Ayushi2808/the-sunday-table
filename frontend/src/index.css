@@ -3,18 +3,18 @@
 
 :root {
   font-family: 'DM Sans', sans-serif;
-  color: #302f25;
-  background: #f8f6ef;
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  color: #302F25;
+  background: #F0E7D8;
 
-  --ivory: #f8f6ef;
+  --ivory: #F0E7D8;
   --olive: #596344;
-  --dark: #302f25;
-  --terracotta: #b66e50;
-  --muted: #77766a;
+  --dark: #302F25;
+  --terracotta: #B96F50;
+  --muted: #77766A;
+
+  --sage: #DCE0CF;
+  --cream: #FAF7EF;
+  --blush: #E9D5C2;
 }
 
 * {

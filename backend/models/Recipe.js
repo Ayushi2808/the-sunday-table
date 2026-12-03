@@ -65,6 +65,14 @@ const recipeSchema = new mongoose.Schema(
       type: String,
       default: "The Sunday Table",
     },
+    likes: {
+  type: Number,
+  default: 0,
+},
+likedBy: {
+  type: [String],
+  default: [],
+},
   },
   {
     timestamps: true,

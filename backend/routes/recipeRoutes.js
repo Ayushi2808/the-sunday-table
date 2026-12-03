@@ -8,6 +8,7 @@ const {
   createRecipe,
   updateRecipe,
   deleteRecipe,
+  likeRecipe,
 } = require("../controllers/recipeController");
 
 // Get all recipes and create a recipe
@@ -20,5 +21,5 @@ router.route("/:id")
   .get(getRecipeById)
   .put(updateRecipe)
   .delete(deleteRecipe);
-
+router.patch("/:id/like", likeRecipe);
 module.exports = router;
