@@ -10,8 +10,26 @@ function App() {
   const [error, setError] = useState("");
   const [selectedRecipe, setSelectedRecipe] = useState(null);
   const [checkedIngredients, setCheckedIngredients] = useState([]);
-
+  const [searchTerm, setSearchTerm] = useState("");
+  const [activeCategory, setActiveCategory] = useState("All");
   // Create or retrieve a unique visitor ID
+
+const filteredRecipes = recipes.filter((recipe) => {
+  const search = searchTerm.toLowerCase().trim();
+
+  const matchesSearch =
+    recipe.title?.toLowerCase().includes(search) ||
+    recipe.cuisine?.toLowerCase().includes(search) ||
+    recipe.ingredients?.some((ingredient) =>
+      ingredient.toLowerCase().includes(search)
+    );
+
+  const matchesCategory =
+    activeCategory === "All" ||
+    recipe.category?.toLowerCase() === activeCategory.toLowerCase();
+
+  return matchesSearch && matchesCategory;
+});
   const [visitorId] = useState(() => {
     let id = localStorage.getItem("sundayTableVisitorId");
 
@@ -45,6 +63,33 @@ function App() {
       console.error("Unable to update like:", error);
     }
   };
+
+  const handleDelete = async (recipeId) => {
+  const confirmDelete = window.confirm(
+    "Are you sure you want to delete this recipe?"
+  );
+
+  if (!confirmDelete) return;
+
+  try {
+    await API.delete(`/recipes/${recipeId}`);
+
+    setRecipes((previous) =>
+      previous.filter((recipe) => recipe._id !== recipeId)
+    );
+
+    setSelectedRecipe(null);
+    setCheckedIngredients([]);
+
+    alert("Recipe deleted successfully!");
+  } catch (error) {
+    console.error("Unable to delete recipe:", error);
+    alert(
+      error.response?.data?.message ||
+      "Unable to delete recipe. Please try again."
+    );
+  }
+};
 
   // Fetch recipes from backend
   useEffect(() => {
@@ -186,6 +231,30 @@ function App() {
             </p>
           </div>
 
+          {/* Recipe Search */}
+<div className="recipe-search">
+  <input
+    type="text"
+    placeholder="Search by recipe, ingredient or cuisine..."
+    value={searchTerm}
+    onChange={(e) => setSearchTerm(e.target.value)}
+  />
+</div>
+
+{/* Category Filters */}
+<div className="category-filters">
+  {["All", "Breakfast", "Lunch", "Dessert", "Vegan"].map((category) => (
+    <button
+      key={category}
+      type="button"
+      className={activeCategory === category ? "active" : ""}
+      onClick={() => setActiveCategory(category)}
+    >
+      {category}
+    </button>
+  ))}
+</div>
+
           {/* Recipe Cards */}
           <div className="recipe-grid">
             {loading ? (
@@ -193,11 +262,13 @@ function App() {
             ) : error ? (
               <p>{error}</p>
             ) : recipes.length === 0 ? (
-              <p>
-                No recipes available yet. Be the first to share one!
-              </p>
-            ) : (
-              recipes.map((recipe) => (
+  <p>
+    No recipes available yet. Be the first to share one!
+  </p>
+) : filteredRecipes.length === 0 ? (
+  <p>No recipes found. Try another search.</p>
+) : (
+  filteredRecipes.map((recipe) => (
                 <article
                   className="recipe-card"
                   key={recipe._id}
@@ -333,6 +404,17 @@ function App() {
                         : " · Like"}
                     </button>
                   </div>
+
+                  {/* Delete Recipe Button */}
+<div className="recipe-delete-section">
+  <button
+    type="button"
+    className="recipe-delete-button"
+    onClick={() => handleDelete(selectedRecipe._id)}
+  >
+    Delete Recipe
+  </button>
+</div>
 
                   {/* Ingredients Checklist */}
                   <h3>Ingredients</h3>
